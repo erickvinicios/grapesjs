@@ -22,3 +22,30 @@ grapesjs-*.tgz
 _index.html
 docs/.vuepress/dist
 dist/
+
+# Next.js
+.next/
+out/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build
+build/
+.turbo/
+
+# Testing
+.nyc_output/
+
+# Misc
+.cache/
+*.log
