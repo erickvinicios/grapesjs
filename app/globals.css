@@ -6,31 +6,31 @@
   :root {
     --background: 0 0% 100%;
     --foreground: 0 0% 3%;
-    --primary: 220 90% 56%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 4% 95%;
-    --secondary-foreground: 0 0% 3%;
-    --accent: 340 85% 52%;
-    --accent-foreground: 0 0% 100%;
-    --muted: 240 5% 84%;
-    --muted-foreground: 240 4% 46%;
-    --border: 240 6% 90%;
+    --primary: 217 92% 50%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 47.6% 11.2%;
+    --accent: 280 85% 54%;
+    --accent-foreground: 210 40% 98%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --border: 214.3 31.8% 91.4%;
     --radius: 0.5rem;
   }
 
   @media (prefers-color-scheme: dark) {
     :root {
-      --background: 0 0% 3%;
-      --foreground: 0 0% 98%;
-      --primary: 220 90% 56%;
-      --primary-foreground: 0 0% 3%;
-      --secondary: 240 10% 15%;
-      --secondary-foreground: 0 0% 98%;
-      --accent: 340 85% 52%;
-      --accent-foreground: 0 0% 3%;
-      --muted: 240 5% 26%;
-      --muted-foreground: 240 4% 74%;
-      --border: 240 10% 20%;
+      --background: 222.2 84% 4.9%;
+      --foreground: 210 40% 98%;
+      --primary: 217 91% 60%;
+      --primary-foreground: 222.2 47.6% 11.2%;
+      --secondary: 217.2 32.6% 17.5%;
+      --secondary-foreground: 210 40% 98%;
+      --accent: 280 85% 64%;
+      --accent-foreground: 222.2 47.6% 11.2%;
+      --muted: 217.2 32.6% 17.5%;
+      --muted-foreground: 215 20.2% 65.1%;
+      --border: 217.2 32.6% 17.5%;
     }
   }
 }
@@ -41,6 +41,28 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-primary text-primary-foreground hover:bg-primary/90;
+  }
+
+  .btn-secondary {
+    @apply btn bg-secondary text-secondary-foreground hover:bg-secondary/80;
+  }
+
+  .btn-accent {
+    @apply btn bg-accent text-accent-foreground hover:bg-accent/90;
+  }
+
+  .card {
+    @apply rounded-lg border bg-background p-4 shadow-sm;
   }
 }
 

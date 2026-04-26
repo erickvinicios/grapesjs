@@ -1,15 +1,14 @@
 'use client'
 
-import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowRight, Plus } from 'lucide-react'
-import { TemplatesGrid } from '@/components/TemplatesGrid'
+import { Plus, ArrowLeft } from 'lucide-react'
+import { TEMPLATES } from '@/lib/components'
 import { createProject } from '@/lib/storage'
+import { useState } from 'react'
 
 export default function TemplatesPage() {
   const router = useRouter()
-  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null)
   const [isCreating, setIsCreating] = useState(false)
 
   const handleSelectTemplate = async (templateId: string) => {
@@ -22,7 +21,6 @@ export default function TemplatesPage() {
         css: '',
         grapesData: { template: templateId },
       })
-
       router.push(`/builder/${project.id}`)
     } finally {
       setIsCreating(false)
@@ -39,7 +37,6 @@ export default function TemplatesPage() {
         css: '',
         grapesData: {},
       })
-
       router.push(`/builder/${project.id}`)
     } finally {
       setIsCreating(false)
@@ -47,33 +44,47 @@ export default function TemplatesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b border-border bg-background">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <Link href="/" className="text-muted-foreground hover:text-foreground transition">
-                ← Voltar
-              </Link>
-              <h1 className="text-3xl font-bold text-foreground mt-2">Novo Projeto</h1>
-            </div>
-            <button
-              onClick={handleBlankProject}
-              disabled={isCreating}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-medium hover:opacity-90 disabled:opacity-50 transition"
-            >
-              <Plus className="w-5 h-5" />
-              Em Branco
-            </button>
-          </div>
+    <div className="min-h-screen bg-background text-foreground">
+      <nav className="border-b border-border bg-secondary/30 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container flex items-center justify-between py-4">
+          <Link href="/" className="flex items-center gap-2 hover:text-primary transition">
+            <ArrowLeft className="w-4 h-4" />
+            Voltar
+          </Link>
+          <h1 className="font-bold text-xl">Escolha um Template</h1>
+          <button
+            onClick={handleBlankProject}
+            disabled={isCreating}
+            className="btn-primary px-4 py-2 text-sm inline-flex items-center gap-2 disabled:opacity-50"
+          >
+            <Plus className="w-4 h-4" />
+            Em Branco
+          </button>
         </div>
-      </header>
+      </nav>
 
-      {/* Content */}
-      <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <TemplatesGrid onSelectTemplate={handleSelectTemplate} />
-      </main>
+      <div className="container py-12">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {TEMPLATES.map(template => (
+            <button
+              key={template.id}
+              onClick={() => handleSelectTemplate(template.id)}
+              disabled={isCreating}
+              className="card group hover:border-primary transition text-left disabled:opacity-50"
+            >
+              <div className="h-40 bg-gradient-to-br from-primary/20 to-accent/20 rounded-lg mb-4 flex items-center justify-center group-hover:from-primary/30 group-hover:to-accent/30 transition">
+                <span className="text-muted-foreground text-sm">{template.name}</span>
+              </div>
+              <h3 className="font-semibold mb-2">{template.name}</h3>
+              <p className="text-sm text-muted-foreground">{template.description}</p>
+              <div className="mt-4 inline-flex items-center gap-2 text-sm text-primary font-medium">
+                <Plus className="w-4 h-4" />
+                Usar Template
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

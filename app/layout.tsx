@@ -5,12 +5,12 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const jetbrains = JetBrains_Mono({
   subsets: ['latin'],
-  variable: '--font-mono',
+  variable: '--font-jetbrains',
 })
 
 export const metadata: Metadata = {
-  title: 'Grapesjs Builder',
-  description: 'Website Builder com IA',
+  title: 'GrapesJS Builder - Website Builder com IA',
+  description: 'Construa websites profissionais com inteligência artificial integrada',
 }
 
 export default function RootLayout({

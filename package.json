@@ -4,12 +4,14 @@
   "packageManager": "pnpm@9.10.0",
   "scripts": {
     "start": "pnpm --filter grapesjs start",
+    "dev": "next dev",
+    "build": "next build",
+    "start:app": "next start",
     "start:docs": "pnpm --filter @grapesjs/docs docs",
     "test": "pnpm -r run test",
     "docs": "pnpm --filter @grapesjs/docs docs",
     "docs:api": "pnpm --filter @grapesjs/docs docs:api",
     "lint": "eslint .",
-    "build": "pnpm -r run build",
     "check": "pnpm run lint && pnpm run format:check && pnpm run ts:check",
     "ts:check": "pnpm --filter grapesjs ts:check",
     "clean": "find . -type d \\( -name \"node_modules\" -o -name \"build\" -o -name \"dist\" \\) -exec rm -rf {} + && rm ./pnpm-lock.yaml",
@@ -27,6 +29,15 @@
     "build:docs:api": "pnpm --filter @grapesjs/docs docs:api",
     "build:docs": "pnpm --filter @grapesjs/docs build"
   },
+  "dependencies": {
+    "next": "^16.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "grapesjs": "workspace:*",
+    "grapesjs-blocks-basic": "^1.0.1",
+    "grapesjs-plugin-forms": "^1.0.0",
+    "lucide-react": "^0.344.0"
+  },
   "devDependencies": {
     "@babel/cli": "7.27.0",
     "@babel/core": "7.25.2",
@@ -37,9 +48,12 @@
     "@jest/globals": "29.7.0",
     "@types/jest": "29.5.12",
     "@types/node": "22.4.1",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "@types/underscore": "^1.11.15",
     "@typescript-eslint/eslint-plugin": "8.10.0",
     "@typescript-eslint/parser": "8.10.0",
+    "autoprefixer": "^10.4.20",
     "cross-env": "7.0.3",
     "css-loader": "7.1.2",
     "dotenv": "16.4.5",
@@ -53,7 +67,9 @@
     "eslint-plugin-promise": "7.1.0",
     "eslint-plugin-react-hooks": "4.6.2",
     "jest": "29.7.0",
+    "postcss": "^8.4.45",
     "prettier": "3.3.3",
+    "tailwindcss": "^3.4.14",
     "ts-jest": "29.2.4",
     "ts-loader": "9.5.2",
     "ts-node": "10.9.2",
@@ -75,6 +91,12 @@
         "grapesjs-cli"
       ]
     }
+  },
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=9"
+  }
+}
   },
   "engines": {
     "node": ">=20",

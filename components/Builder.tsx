@@ -6,13 +6,7 @@ import grapesjsBlockBasic from 'grapesjs-blocks-basic'
 import grapesjsBlockForms from 'grapesjs-plugin-forms'
 import { Project } from '@/types'
 import { createProject, updateProject, getProject } from '@/lib/storage'
-import { generateWithAI } from '@/lib/ai'
-import { generateSampleComponent } from '@/lib/components'
-import { EditorToolbar } from '@/components/EditorToolbar'
-import { BlocksPanel } from '@/components/BlocksPanel'
-import { PropertiesPanel } from '@/components/PropertiesPanel'
-import { AIAssistant } from '@/components/AIAssistant'
-import { PublishModal } from '@/components/PublishModal'
+import { Save, Download } from 'lucide-react'
 
 interface BuilderProps {
   projectId?: string
@@ -23,16 +17,12 @@ export default function Builder({ projectId }: BuilderProps) {
   const [editor, setEditor] = useState<Editor | null>(null)
   const [project, setProject] = useState<Project | null>(null)
   const [isSaving, setIsSaving] = useState(false)
-  const [isGenerating, setIsGenerating] = useState(false)
-  const [showPublishModal, setShowPublishModal] = useState(false)
 
-  // Inicializar editor
   useEffect(() => {
     if (!editorRef.current) return
 
     const initEditor = async () => {
-      // Se tem projectId, carregar projeto existente
-      let existingProject: Project | null = null
+      let existingProject = null
       if (projectId) {
         existingProject = getProject(projectId)
       }
@@ -47,39 +37,23 @@ export default function Builder({ projectId }: BuilderProps) {
         storageManager: false,
         height: '100vh',
         showOffsets: true,
-        noticeOnUnload: true,
+        noticeOnUnload: false,
         canvas: {
           default: {
             background: 'white',
             scrollBehavior: 'smooth',
           },
         },
-        panels: {
-          defaults: [
-            {
-              id: 'options',
-              active: true,
-              visible: true,
-            },
-            {
-              id: 'tm',
-              active: true,
-              visible: true,
-            },
-          ],
-        },
       })
 
-      // Carregar projeto se existir
-      if (existingProject?.grapesData) {
+      if (existingProject?.grapesData && Object.keys(existingProject.grapesData).length > 0) {
         grapesEditor.setComponents(existingProject.grapesData.components || [])
         grapesEditor.setStyle(existingProject.grapesData.styles || '')
         setProject(existingProject)
       } else {
-        // Novo projeto
         const newProject = createProject({
           name: 'Novo Projeto',
-          description: 'Meu primeiro website com IA',
+          description: 'Meu primeiro website',
           html: '',
           css: '',
           grapesData: {},
@@ -93,56 +67,40 @@ export default function Builder({ projectId }: BuilderProps) {
     initEditor()
 
     return () => {
-      if (editor) {
-        editor.destroy()
-      }
+      if (editor) editor.destroy()
     }
   }, [])
 
   const saveProject = async () => {
     if (!editor || !project) return
-
     setIsSaving(true)
+
     try {
       const html = editor.getHtml()
       const css = editor.getCss()
       const grapesData = editor.getProjectData()
 
-      const updated = updateProject(project.id, {
-        html,
-        css,
-        grapesData,
-      })
-
-      if (updated) {
-        setProject(updated)
-      }
+      const updated = updateProject(project.id, { html, css, grapesData })
+      if (updated) setProject(updated)
     } finally {
       setIsSaving(false)
     }
   }
 
-  const exportProject = () => {
+  const exportHTML = () => {
     if (!editor || !project) return
 
     const html = editor.getHtml()
     const css = editor.getCss()
-
     const fullHTML = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${project.name}</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-    ${css}
-  </style>
+  <style>${css}</style>
 </head>
-<body>
-  ${html}
-</body>
+<body>${html}</body>
 </html>`
 
     const blob = new Blob([fullHTML], { type: 'text/html' })
@@ -156,63 +114,32 @@ export default function Builder({ projectId }: BuilderProps) {
     URL.revokeObjectURL(url)
   }
 
-  const generateWithAIPrompt = async (prompt: string) => {
-    if (!prompt.trim() || !editor || isGenerating) return
-
-    setIsGenerating(true)
-    try {
-      const response = await generateWithAI({
-        prompt,
-        type: 'component',
-      })
-
-      editor.addComponents([response.grapesComponent])
-    } finally {
-      setIsGenerating(false)
-    }
-  }
-
   return (
     <div className="flex h-screen bg-background">
-      {/* Sidebar */}
-      <div className="w-64 border-r border-border bg-secondary flex flex-col overflow-hidden">
-        <div className="p-4 border-b border-border">
-          <h2 className="font-semibold text-foreground text-sm">Componentes</h2>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-4">
-          <BlocksPanel />
-        </div>
-      </div>
-
-      {/* Editor Container */}
       <div className="flex-1 flex flex-col">
-        {/* Top Bar */}
-        <EditorToolbar
-          projectId={project?.id}
-          projectName={project?.name}
-          onSave={saveProject}
-          onExport={exportProject}
-          isSaving={isSaving}
-        />
-
-        {/* Canvas */}
+        <div className="h-14 border-b border-border bg-secondary flex items-center justify-between px-6">
+          <h1 className="font-semibold text-foreground">{project?.name || 'Editor'}</h1>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={saveProject}
+              disabled={isSaving}
+              className="p-2 rounded hover:bg-background transition disabled:opacity-50"
+              title="Salvar (Ctrl+S)"
+            >
+              <Save className="w-5 h-5" />
+            </button>
+            <button
+              onClick={exportHTML}
+              className="p-2 rounded hover:bg-background transition"
+              title="Exportar HTML"
+            >
+              <Download className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
         <div ref={editorRef} className="flex-1" />
       </div>
-
-      {/* Properties Panel */}
-      <PropertiesPanel />
-
-      {/* AI Assistant */}
-      <AIAssistant onGenerate={generateWithAIPrompt} isGenerating={isGenerating} />
-
-      {/* Publish Modal */}
-      <PublishModal
-        isOpen={showPublishModal}
-        onClose={() => setShowPublishModal(false)}
-        projectName={project?.name || 'projeto'}
-        projectUrl={`https://grapesjs-builder.vercel.app/preview/${project?.id}`}
-      />
     </div>
   )
 }
+
